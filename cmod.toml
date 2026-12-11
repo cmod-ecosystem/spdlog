@@ -9,7 +9,7 @@ name = "com.github.cmod_ecosystem.spdlog"
 root = "src/lib.cppm"
 
 [dependencies]
-"github.com/cmod-ecosystem/fmt" = { branch = "cmod-support" }
+"github.com/cmod-ecosystem/fmt" = { branch = "msvc" }
 
 [dev-dependencies]
 
@@ -31,6 +31,12 @@ parallel = true
 incremental = true
 include_dirs = ["include"]
 extra_flags = ["-DSPDLOG_COMPILED_LIB", "-DSPDLOG_FMT_EXTERNAL"]
+# The code that includes spdlog's headers needs both too, as spdlog's CMake
+# build passes them (PUBLIC): without them it builds spdlog header-only,
+# over spdlog's bundled fmt, instead of calling this library. cmod reads
+# public_defines from 0.1.0-alpha.15 (ADR 0008); extra_flags keeps spdlog's
+# own compile working with earlier versions.
+public_defines = ["SPDLOG_COMPILED_LIB", "SPDLOG_FMT_EXTERNAL"]
 sources = []
 exclude = ["bundled_fmtlib_format.cpp"]
 
